@@ -1,0 +1,28 @@
+
+<div id="nav-placeholder"></div>
+<div class="card mt-5">
+  <div class="card-body">
+    <h4 class="card-title">Leave a Comment</h4>
+    <form method="POST" action="comment.php">
+      <div class="mb-3">
+        <textarea name="comment" class="form-control" rows="3" placeholder="Write your comment..." required></textarea>
+      </div>
+      <input type="hidden" name="post_id" value="123"> <!-- blog post ID -->
+      <button type="submit" class="btn btn-primary">Post Comment</button>
+    </form>
+  </div>
+</div>
+<div id="footer-placeholder"></div>
+<div class="comments mt-4">
+  <h5>Comments</h5>
+  <div class="comment mb-3 p-3 border rounded">
+    <strong>John Doe</strong>
+    <p>Very insightful post! Thanks for sharing.</p>
+    <small class="text-muted">Posted on Feb 12, 2025</small>
+  </div>
+  <div class="comment mb-3 p-3 border rounded">
+    <strong>Mary Johnson</strong>
+    <p>Can you write more about child vaccinations?</p>
+    <small class="text-muted">Posted on Feb 13, 2025</small>
+  </div>
+</div>

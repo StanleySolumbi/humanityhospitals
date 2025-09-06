@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment | Humanity Hospital Limited</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    /* === Global Background (applies to all pages) === */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: 
+        linear-gradient(135deg, #f9f9f9, #eef5ff),
+        radial-gradient(circle at 20% 20%, rgba(0, 70, 160, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(220, 30, 30, 0.2), transparent 50%),
+        radial-gradient(circle at 50% 70%, rgba(0, 150, 100, 0.25), transparent 50%);
+      background-blend-mode: overlay;
+      animation: floatBG 18s infinite alternate ease-in-out;
+      z-index: -1;
+    }
+    @keyframes floatBG {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 100% 100%; }
+    }
+
+    /* Hero Section */
+    .hero {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      margin: 20px auto;
+      max-width: 1100px;
+      padding: 80px 20px 40px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.5rem; font-weight: bold; }
+    .hero p { font-size: 1.2rem; margin-bottom: 20px; }
+
+    /* Steps */
+    .step { display: none; }
+    .step.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card Select */
+    .card-select {
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.3s;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(4px);
+    }
+    .card-select:hover { border-color: #007bff; }
+    .card-select.selected {
+      border-color: #007bff;
+      background-color: rgba(230,240,255,0.9);
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      counter-reset: step;
+    }
+    .progress-container::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      height: 6px;
+      width: 100%;
+      background-color: rgba(255,255,255,0.5);
+      border-radius: 3px;
+      z-index: 0;
+    }
+    .progress-container::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      height: 6px;
+      width: var(--progress-fill, 0%);
+      background-color: #007bff;
+      border-radius: 3px;
+      z-index: 0;
+      transition: width 0.4s ease;
+    }
+    .progress-step {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      width: 25%;
+    }
+    .progress-step::before {
+      counter-increment: step;
+      content: counter(step);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px; height: 30px;
+      border: 2px solid #ccc;
+      border-radius: 50%;
+      background-color: #fff;
+      color: #666;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .progress-step.active::before,
+    .progress-step.completed::before {
+      border-color: #007bff;
+      background-color: #007bff;
+      color: #fff;
+    }
+    .progress-step.completed::before { content: "✔"; }
+    .progress-step span {
+      display: block;
+      font-size: 0.9rem;
+      margin-top: 5px;
+    }
+
+    /* Form & Info */
+    input, select, textarea {
+      border-radius: 5px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #007bff;
+    }
+
+    /* Info Panel */
+    .info-panel {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(6px);
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      height: 100%;
+    }
+    .info-panel h5 { margin-top: 15px; }
+
+    /* Confirmation */
+    .confirmation { text-align: center; padding: 40px; }
+    .confirmation .checkmark {
+      font-size: 3rem;
+      color: #28a745;
+      margin-bottom: 15px;
+    }
+
+    /* Card Frosted Look */
+    .card, .step {
+      background: rgba(255,255,255,0.85);
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- navbar.html -->
+<div id="nav-placeholder"></div>
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Book Your Appointment</h1>
+    <p>Quick, easy, and secure scheduling in just a few steps.</p>
+    <button class="btn btn-primary" onclick="scrollToForm()">Get Started</button>
+  </section>
+
+  <!-- Appointment Section with Form + Info -->
+  <div class="container my-5" id="bookingForm">
+    <div class="row">
+      <!-- Appointment Form -->
+      <div class="col-lg-8">
+        <div class="progress-container" id="progressbar">
+          <div class="progress-step active"><span>Service</span></div>
+          <div class="progress-step"><span>Details</span></div>
+          <div class="progress-step"><span>Confirmation</span></div>
+          <div class="progress-step"><span>Done</span></div>
+        </div>
+
+        <form id="appointmentForm">
+          <!-- Step 1 -->
+          <div class="step active">
+            <h4>Select a Service</h4>
+            <div class="row mt-3">
+              <div class="col-md-4">
+                <div class="card card-select" onclick="selectCard(this)">
+                  <div class="card-body text-center">
+                    <h5>General Checkup</h5>
+                    <p>Routine health consultation</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card card-select" onclick="selectCard(this)">
+                  <div class="card-body text-center">
+                    <h5>Pediatrics</h5>
+                    <p>Child health specialists</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card card-select" onclick="selectCard(this)">
+                  <div class="card-body text-center">
+                    <h5>Dental</h5>
+                    <p>Oral and dental care</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary mt-3" onclick="nextStep()">Next</button>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step">
+            <h4>Enter Details</h4>
+            <div class="mb-3">
+              <label>Name</label>
+              <input type="text" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label>Email</label>
+              <input type="email" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label>Select Doctor/Department</label>
+              <select class="form-select" required>
+                <option value="">Choose...</option>
+                <option>Dr. John Doe (General)</option>
+                <option>Dr. Sarah Smith (Pediatrics)</option>
+                <option>Dr. Williams (Dental)</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label>Date</label>
+              <input type="date" class="form-control" required>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="prevStep()">Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep()">Next</button>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step">
+            <h4>Confirm Your Appointment</h4>
+            <p>Please review your details before submitting.</p>
+            <button type="button" class="btn btn-secondary" onclick="prevStep()">Back</button>
+            <button type="button" class="btn btn-success" onclick="nextStep()">Confirm</button>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step confirmation">
+            <div class="checkmark">✔</div>
+            <h4>Appointment Booked!</h4>
+            <p>Thank you for scheduling with Humanity Hospital.</p>
+          </div>
+        </form>
+      </div>
+
+      <!-- Info Panel -->
+      <div class="col-lg-4">
+        <div class="info-panel">
+          <h5>Office Hours</h5>
+          <p>Mon-Fri: 08:00 AM - 05:00 PM</p>
+          <p>Saturdays: 08:00 AM - 03:00 PM</p>
+          <p>Sundays: 08:00 AM - 05:00 PM</p>
+
+          <h5>Location</h5>
+          <p>3 Humanity Close, Enerhen, Warri, Delta State.</p>
+
+          <h5>Contact</h5>
+          <p>+234 806 674 0701</p>
+
+          <h5>Benefits</h5>
+          <ul>
+            <li>Trusted Staff</li>
+            <li>Flexible Scheduling</li>
+            <li>Quality Care</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 0;
+    const steps = document.querySelectorAll(".step");
+    const progressSteps = document.querySelectorAll(".progress-step");
+
+    function showStep(n) {
+      steps.forEach((step, i) => step.classList.toggle("active", i === n));
+      progressSteps.forEach((ps, i) => {
+        ps.classList.toggle("active", i === n);
+        ps.classList.toggle("completed", i < n);
+      });
+      document.querySelector(".progress-container")
+        .style.setProperty("--progress-fill", ((n)/(steps.length-1))*100 + "%");
+    }
+
+    function nextStep() {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        showStep(currentStep);
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        showStep(currentStep);
+      }
+    }
+
+    function selectCard(card) {
+      document.querySelectorAll(".card-select").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+    }
+
+    function scrollToForm() {
+      document.getElementById("bookingForm").scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+  <script src="assets/js/script.js"></script>
+<!-- footer -->
+<div id="footer-placeholder"></div>
+</body>
+</html>
